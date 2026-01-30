@@ -1,0 +1,21 @@
+# ===== BACKEND =====
+target/
+.mvn/
+*.log
+
+# Eclipse / STS
+.classpath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+
+# ===== FRONTEND =====
+node_modules/
+build/
+dist/
+.env
+
+# ===== OS =====
+.DS_Store
+Thumbs.db

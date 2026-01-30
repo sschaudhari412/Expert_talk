@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+</head>
+<body>
+
+<h3>ExpertTalk Chat Test</h3>
+
+<textarea id="log" cols="80" rows="20"></textarea><br><br>
+<input id="msg" placeholder="Type message"/>
+<button onclick="send()">Send</button>
+
+<script>
+  const sessionId = 22; // 👈 PUT YOUR SESSION ID
+  const token = "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJvbS5sb25kaGVAZ21haWwuY29tIiwicm9sZSI6IkVYUEVSVCIsImlhdCI6MTc2OTc3MDQ3OCwiZXhwIjoxNzY5Nzc0MDc4fQ.xogEF2-w2i8axJyIigWzu9cyNa1dkY2qNu_GW-6AcunSlNkv67TQYHoZdncT4FsP"; // 👈 EXPERT JWT
+
+  const socket = new SockJS("http://localhost:8080/ws-chat");
+  const stomp = Stomp.over(socket);
+
+  stomp.connect(
+    { Authorization: "Bearer " + token },
+    () => {
+      log("Connected");
+
+      stomp.subscribe("/topic/session/" + sessionId, msg => {
+        log("Received: " + msg.body);
+      });
+    }
+  );
+
+  function send() {
+    const text = document.getElementById("msg").value;
+
+    stomp.send("/app/chat.send", {}, JSON.stringify({
+      sessionId: sessionId,
+      message: text
+    }));
+  }
+
+  function log(text) {
+    document.getElementById("log").value += text + "\n";
+  }
+</script>
+
+</body>
+</html>
